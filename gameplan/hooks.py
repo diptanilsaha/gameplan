@@ -8,6 +8,9 @@ app_icon_url = "/assets/gameplan/manifest/favicon-180.png"
 app_icon_title = "Gameplan"
 app_icon_route = "/g"
 require_type_annotated_api_methods = True
+# Deny Website Users on every whitelisted method of this app that does not set
+# allow_website_user. Gameplan members are Website Users (see gameplan/roles.py).
+enforce_website_user_check = True
 
 add_to_apps_screen = [
 	{
