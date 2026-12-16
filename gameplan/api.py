@@ -12,7 +12,7 @@ from frappe.utils import cint, cstr, split_emails, validate_email_address
 import gameplan
 from gameplan.gameplan.doctype.gp_invitation.gp_invitation import get_invitation, grant_access
 from gameplan.realtime import notify_notification_count_changed, unread_notification_count
-from gameplan.roles import GAMEPLAN_ROLES
+from gameplan.roles import GAMEPLAN_ROLES, check_app_access
 from gameplan.utils import validate_type
 
 
@@ -376,12 +376,12 @@ def onboarding(community: str, space: str, icon: str, emails: list[str] | str, i
 
 
 @frappe.whitelist()
-def search_sqlite(
-	query: str | None = None, filters: dict | str | None = None, sort_by: str | None = None
-):
+def search_sqlite(query: str | None = None, filters: dict | str | None = None, sort_by: str | None = None):
 	"""Full-text search discussions and comments. `filters` is an optional dict.
 	`sort_by` is a discussion sort such as `last_post_at desc`; leave it empty for relevance."""
 	from gameplan.search_sqlite import GameplanSearch
+
+	check_app_access()
 
 	search = GameplanSearch()
 
@@ -399,6 +399,8 @@ def search_sqlite(
 def get_search_filter_options():
 	"""Get available filter options for advanced search"""
 	from gameplan.search_sqlite import GameplanSearch
+
+	check_app_access()
 
 	search = GameplanSearch()
 	return search.get_filter_options()

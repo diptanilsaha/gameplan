@@ -24,6 +24,8 @@ import frappe
 import requests
 from frappe.utils import cint
 
+from gameplan.roles import check_app_access
+
 BASE_URL = "https://api.unsplash.com"
 CONFIG_KEY = "unsplash_access_key"
 
@@ -86,9 +88,10 @@ def get_access_key() -> str | None:
 
 
 def assert_can_search():
-	"""Every endpoint here spends our Unsplash quota, so no anonymous access."""
+	"""Every endpoint here spends our Unsplash quota, so only Gameplan users may call it."""
 	if frappe.session.user == "Guest":
 		frappe.throw("You are not permitted to search Unsplash", frappe.PermissionError)
+	check_app_access()
 
 
 @frappe.whitelist(methods=["GET"])

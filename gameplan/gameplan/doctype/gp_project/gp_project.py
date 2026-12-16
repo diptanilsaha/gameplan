@@ -21,6 +21,7 @@ from gameplan.permissions import (
 	require_can_invite_guest,
 	require_can_manage_space_members,
 )
+from gameplan.roles import check_app_access
 from gameplan.utils.document import with_stored_document
 
 DEFAULT_SPACE_ICON = "lucide-hash"
@@ -334,6 +335,7 @@ def get_activity():
 	"""Return the latest activity time per accessible Space, as {space: timestamp}."""
 	from frappe.query_builder.functions import Max
 
+	check_app_access()
 	activity_by_project = {}
 	for doctype, timestamp_field in [
 		("GP Discussion", "last_post_at"),

@@ -13,9 +13,13 @@ import frappe
 from frappe.utils import set_request
 from frappe.website.serve import get_response
 
+from gameplan.api import get_search_filter_options, search_sqlite
+from gameplan.command_palette import search_sqlite as command_palette_search
+from gameplan.gameplan.doctype.gp_project.gp_project import get_activity
 from gameplan.roles import has_app_access
 from gameplan.tests.base import GameplanTestCase
 from gameplan.tests.fixtures import create_user
+from gameplan.unsplash import search_photos
 from gameplan.www.g import require_app_access
 
 
@@ -66,3 +70,28 @@ class TestAppAccess(GameplanTestCase):
 
 		self.assertEqual(response.status_code, 403)
 		self.assertIn("Ask an admin to invite you", response.get_data(as_text=True))
+
+
+class TestRawQueryEndpointsNeedAppAccess(GameplanTestCase):
+	"""Search, Space activity and Unsplash read with their own queries, not through doctype
+	permissions. A user with no Gameplan role must not get public Spaces from them."""
+
+	def setUp(self):
+		super().setUp()
+		self.roleless = create_user("roleless@example.com", "Roleless")
+
+	def test_a_user_with_no_gameplan_role_is_refused(self):
+		endpoints = {
+			"search_sqlite": lambda: search_sqlite(query="anything"),
+			"get_search_filter_options": get_search_filter_options,
+			"command_palette.search_sqlite": lambda: command_palette_search(query="anything"),
+			"get_activity": get_activity,
+			"search_photos": lambda: search_photos(query="desk"),
+		}
+		for label, call in endpoints.items():
+			with self.subTest(label), self.as_user(self.roleless), self.assertRaises(frappe.PermissionError):
+				call()
+
+	def test_a_member_reaches_space_activity(self):
+		with self.as_user(self.member):
+			self.assertIsInstance(get_activity(), dict)

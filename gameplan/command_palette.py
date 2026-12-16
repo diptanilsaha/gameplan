@@ -4,12 +4,15 @@
 
 import frappe
 
+from gameplan.roles import check_app_access
+
 
 @frappe.whitelist()
 def search_sqlite(query: str):
 	"""Search using SQLite FTS for command palette"""
 	from gameplan.search_sqlite import GameplanSearch, GameplanSearchIndexMissingError
 
+	check_app_access()
 	search = GameplanSearch()
 
 	try:

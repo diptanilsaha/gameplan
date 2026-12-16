@@ -95,3 +95,15 @@ def has_app_access(user=None):
 	if user == "Administrator":
 		return True
 	return bool(set(frappe.get_roles(user)) & {*GAMEPLAN_ROLES, "System Manager"})
+
+
+def check_app_access():
+	"""Refuse a user who holds no Gameplan role.
+
+	For endpoints that read Gameplan data with their own queries instead of through
+	doctype permissions. Such a query treats a signed-in user with no Gameplan role as a
+	member and returns public Spaces to them, but the doctype permissions give that user
+	nothing. An OAuth sign-in creates exactly this user.
+	"""
+	if not has_app_access():
+		frappe.throw(frappe._("You do not have access to Gameplan"), frappe.PermissionError)
