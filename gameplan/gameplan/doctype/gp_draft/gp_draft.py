@@ -156,7 +156,7 @@ def _keep_newest_singleton(filters: dict) -> str | None:
 	return names[0] if names else None
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def find_my_draft(
 	type: str,
 	mode: str = "New",
@@ -183,7 +183,7 @@ def find_my_draft(
 	return frappe.get_doc("GP Draft", name).as_dict()
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist(methods=["GET"], allow_website_user=True)
 def get_my_drafts():
 	"""Return the current user's new-content drafts, enriched for the Drafts list.
 
@@ -315,19 +315,19 @@ def get_my_drafts():
 	return drafts
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def publish_draft(name: str):
 	"""Publish a discussion draft by name. Returns the new GP Discussion name."""
 	return frappe.get_doc("GP Draft", name).publish()
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def schedule_draft(name: str, scheduled_at: str | datetime):
 	"""Schedule a discussion draft for `scheduled_at` (site time). Returns the stored time."""
 	return frappe.get_doc("GP Draft", name).schedule(scheduled_at)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def unschedule_draft(name: str):
 	"""Cancel the scheduled publish time of draft `name`. Owner only."""
 	frappe.get_doc("GP Draft", name).unschedule()
@@ -364,7 +364,7 @@ def publish_due_drafts():
 			frappe.set_user("Administrator")
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def commit_draft(name: str, reference_doctype: str, reference_name: str):
 	"""Finalize an edit/comment draft after its content has been saved onto the target.
 	See GPDraft.commit for the attachment-migration rationale."""
@@ -372,7 +372,7 @@ def commit_draft(name: str, reference_doctype: str, reference_name: str):
 	draft.commit(reference_doctype, reference_name)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def bulk_delete(names: list[str]):
 	"""Frappe v16 shim for the per-DocType bulk-delete endpoint added in v17.
 

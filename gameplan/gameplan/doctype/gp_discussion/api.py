@@ -79,7 +79,7 @@ def parse_filters(filters) -> dict:
 	return filters
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_discussions(
 	filters: dict | list | str | None = None,
 	order_by: str | None = None,

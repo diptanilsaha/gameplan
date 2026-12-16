@@ -16,7 +16,7 @@ REACTION_TARGET_NOUNS = {"GP Discussion": "post", "GP Comment": "reply", "GP Pol
 class HasReactions:
 	"""A post people can react to. Reactions are GP Reaction rows that point at the post."""
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def react(self, operations: list[dict] | str | None = None):
 		"""Change the current user's reactions; `operations` lists {"emoji", "operation": "add"|"remove"}."""

@@ -14,7 +14,7 @@ class Archivable:
 	`archived_by` (Link to User) fields are required for this mixin to work.
 	"""
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def archive(self):
 		"""Archive this document."""
@@ -22,7 +22,7 @@ class Archivable:
 		self.archived_by = frappe.session.user
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def unarchive(self):
 		"""Restore this archived document."""

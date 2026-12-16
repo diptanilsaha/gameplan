@@ -131,7 +131,7 @@ def get_user_info(user: str | None = None):
 	return users
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @validate_type
 def invite_by_email(emails: str, role: str, projects: list = None):
 	"""Invite comma-separated `emails` with a Gameplan `role`, optionally to `projects`. Admin only."""
@@ -141,7 +141,7 @@ def invite_by_email(emails: str, role: str, projects: list = None):
 	return _invite_by_email(emails, role, projects)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @validate_type
 def change_user_role(user: str, role: str):
 	"""Change `user`'s Gameplan role. Admin only. Returns the updated user info."""
@@ -161,7 +161,7 @@ def change_user_role(user: str, role: str):
 	return get_user_info(user)[0]
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @validate_type
 def disable_user(user: str):
 	"""Disable the account of `user`. Admin only."""
@@ -277,7 +277,7 @@ def emails_holding_a_gameplan_role(email_list: list) -> list:
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def unread_notifications():
 	"""Return the current user's unread notification count."""
 	return unread_notification_count(frappe.session.user)
@@ -331,7 +331,7 @@ def redirect_to_invalid_invitation(reason: str):
 	frappe.local.response["location"] = f"/g/invitation-invalid?reason={reason}"
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def mark_all_notifications_as_read():
 	"""Mark all of the current user's notifications as read."""
 	Notification = frappe.qb.DocType("GP Notification")
@@ -343,7 +343,7 @@ def mark_all_notifications_as_read():
 	notify_notification_count_changed(frappe.session.user)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def onboarding(community: str, space: str, icon: str, emails: list[str] | str, is_private: bool = 0):
 	"""Create the first Community and Space on a new site and invite `emails` (list)."""
 	# Onboarding sets up a brand-new site. After that, communities and invitations go
@@ -375,7 +375,7 @@ def onboarding(community: str, space: str, icon: str, emails: list[str] | str, i
 	return {"team": team.name, "space": project.name}
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def search_sqlite(query: str | None = None, filters: dict | str | None = None, sort_by: str | None = None):
 	"""Full-text search discussions and comments. `filters` is an optional dict.
 	`sort_by` is a discussion sort such as `last_post_at desc`; leave it empty for relevance."""
@@ -395,7 +395,7 @@ def search_sqlite(query: str | None = None, filters: dict | str | None = None, s
 	return result
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_search_filter_options():
 	"""Get available filter options for advanced search"""
 	from gameplan.search_sqlite import GameplanSearch
@@ -430,7 +430,7 @@ CLIENT_ERROR_QUOTA_WINDOW = 60 * 60
 CLIENT_ERROR_FIELD_LIMIT = 4000
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @validate_type
 def log_client_error(message: str, context: dict = None):
 	"""Record a browser-side error in the Error Log.

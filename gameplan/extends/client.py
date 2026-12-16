@@ -6,7 +6,7 @@ import frappe
 from frappe.model.base_document import get_controller
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_list(
 	doctype: str | None = None,
 	fields: str | list | None = None,

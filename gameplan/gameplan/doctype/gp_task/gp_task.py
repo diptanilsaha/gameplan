@@ -76,12 +76,12 @@ class GPTask(HasMentions, HasActivity, Document):
 			return
 		frappe.get_doc("GP Project", self.project).update_tasks_count()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def track_visit(self):
 		GPNotification.clear_notifications(task=self.name)
 
-	@frappe.whitelist(methods=["GET"])
+	@frappe.whitelist(methods=["GET"], allow_website_user=True)
 	@with_stored_document
 	def thread_reactions(self):
 		"""Reactions on everything in this thread, for the thread page."""
@@ -93,7 +93,7 @@ class GPTask(HasMentions, HasActivity, Document):
 		return get_reactions_on({"GP Comment": comments})
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_list(
 	fields: str = None,
 	filters: str = None,

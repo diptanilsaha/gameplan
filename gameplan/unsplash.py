@@ -94,7 +94,7 @@ def assert_can_search():
 	check_app_access()
 
 
-@frappe.whitelist(methods=["GET"])
+@frappe.whitelist(methods=["GET"], allow_website_user=True)
 def search_photos(query: str | None = None, topic: str | None = None, page: int = 1, per_page: int = 24):
 	"""Photos to show in the picker, trimmed to what it renders.
 
@@ -155,7 +155,7 @@ def search_photos(query: str | None = None, topic: str | None = None, page: int 
 	return result
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def track_download(download_location: str | None = None):
 	"""Tell Unsplash a photo was actually used.
 

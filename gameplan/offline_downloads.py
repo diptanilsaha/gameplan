@@ -40,7 +40,7 @@ Window = Literal[0, 7, 30, 90]
 FieldList = list[str | dict[str, list[str]]]
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @rate_limit(limit=lambda: REQUESTS_PER_HOUR, seconds=60 * 60)
 def get_offline_index(
 	window_days: Window, cached: list[str | int] | None = None, since: datetime | None = None
@@ -67,7 +67,7 @@ def get_offline_index(
 	}
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @rate_limit(limit=lambda: REQUESTS_PER_HOUR, seconds=60 * 60)
 def get_offline_bundle(window_days: Window, fields: dict[str, FieldList], names: list[str | int]) -> dict:
 	"""A page of discussions with their comments, activity and polls, plus the rows the feeds

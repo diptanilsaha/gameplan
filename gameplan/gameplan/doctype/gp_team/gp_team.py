@@ -81,7 +81,7 @@ class GPTeam(Archivable, Document):
 			{"email": email, "user": email, "status": "Accepted", "is_admin": is_admin},
 		)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def add_members(self, users: list[str]):
 		"""Add `users` (list of user ids) to this Community. Community managers only."""
@@ -90,7 +90,7 @@ class GPTeam(Archivable, Document):
 			self.add_member(user)
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_member(self, user: str):
 		"""Remove `user` from this Community and its private Spaces. Community managers only."""
@@ -104,7 +104,7 @@ class GPTeam(Archivable, Document):
 		self.remove_private_space_memberships(user)
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_guest_access(self, user: str):
 		"""Remove `user`'s guest access to every Space in this Community."""
@@ -112,7 +112,7 @@ class GPTeam(Archivable, Document):
 		for access_name in self.get_guest_access_names(user):
 			frappe.delete_doc("GP Guest Access", access_name, ignore_permissions=True)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_guest_invitation(self, invitation: str):
 		"""Withdraw this Community's Spaces from a pending guest invitation."""
@@ -136,7 +136,7 @@ class GPTeam(Archivable, Document):
 
 		frappe.delete_doc("GP Invitation", invitation.name, ignore_permissions=True)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def merge_into_team(self, team: str):
 		"""Move this Community's Spaces and members into Community `team`, then archive it."""
@@ -151,7 +151,7 @@ class GPTeam(Archivable, Document):
 		self.copy_members_to(target)
 		self.archive()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def set_member_admin(self, user: str, is_admin: bool):
 		"""Make `user` a Community admin (`is_admin` 1) or a regular member (0)."""
@@ -236,7 +236,7 @@ class GPTeam(Archivable, Document):
 		target.save(ignore_permissions=True)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @validate_type
 def join_team(team: str):
 	"""Add the session user to one community.
@@ -260,7 +260,7 @@ def join_team(team: str):
 	doc.save(ignore_permissions=True)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @validate_type
 def leave_team(team: str):
 	"""Remove the session user from one community.
@@ -295,7 +295,7 @@ def get_team_for_membership_change(team: str):
 	return doc
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 @validate_type
 def update_joined_teams(teams: list = None, sidebar_badge_style: str | None = None):
 	"""Set the Communities the current user belongs to, in sidebar order. Returns that list."""

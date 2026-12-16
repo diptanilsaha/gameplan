@@ -84,7 +84,7 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 		total_tasks = frappe.db.count("GP Task", filters={"project": self.name})
 		self.db_set("tasks_count", total_tasks)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def move_to_team(self, team: str | None = None):
 		"""Move this Space to another Community. An empty `team` makes it uncategorized."""
@@ -99,7 +99,7 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 		for doctype in PROJECT_TEAM_DOCTYPES:
 			update_project_team_reference(doctype, self.name, self.team)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def merge_with_project(self, project: str | int | None = None):
 		"""Merge this Space into Space `project` and delete it. Needs manage rights on both."""
@@ -154,7 +154,7 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 			if not can_manage_space(user, space):
 				frappe.throw(_("Only space managers can merge spaces"), frappe.PermissionError)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def invite_guest(self, email: str):
 		"""Invite `email` as a guest with access to this Space only."""
@@ -163,7 +163,7 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 		# hardcoded (non-escalating), so it bypasses invite_by_email's admin gate.
 		_invite_by_email(email, role="Gameplan Guest", projects=[self.name])
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_guest_invitation(self, invitation: str):
 		"""Withdraw this Space from a pending guest invitation (GP Invitation name)."""
@@ -181,7 +181,7 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 		else:
 			frappe.delete_doc("GP Invitation", invitation.name, ignore_permissions=True)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_guest(self, email: str):
 		"""Remove guest access to this Space for the user with `email`."""
@@ -210,21 +210,21 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 			visit.last_visit = frappe.utils.now()
 			visit.insert(ignore_permissions=True)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def add_member(self, user: str):
 		"""Add `user` as a member of this Space. Needs rights to manage Space members."""
 		require_can_manage_space_members(self)
 		self.add_member_row(user)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_member(self, user: str):
 		"""Remove `user` from this Space. Needs rights to manage Space members."""
 		require_can_manage_space_members(self)
 		self.remove_member_row(user)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def join(self):
 		"""Join this Space as the current user."""
@@ -246,14 +246,14 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 			self.remove(member)
 			self.save(ignore_permissions=True)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def leave(self):
 		"""Leave this Space as the current user."""
 		self.require_view_access()
 		self.remove_member_row(frappe.session.user)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def archive(self):
 		"""Archive this Space and remove everyone's pins of it."""
@@ -273,7 +273,7 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 		for pin in pins:
 			frappe.delete_doc("GP Pinned Project", pin, ignore_permissions=True)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def mark_all_as_read(self):
 		"""Mark all discussions as read using a project-level timestamp."""
@@ -300,7 +300,7 @@ class GPProject(ManageMembersMixin, Archivable, Document):
 			project_visit_doc.insert(ignore_permissions=True)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_joined_spaces():
 	"""Every Space the user is in, whether as a member or as an invited guest.
 
@@ -330,7 +330,7 @@ def get_joined_spaces():
 	return list(dict.fromkeys(member_spaces + guest_spaces))
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_activity():
 	"""Return the latest activity time per accessible Space, as {space: timestamp}."""
 	from frappe.query_builder.functions import Max
@@ -386,7 +386,7 @@ def leave_spaces(spaces: list[str | int] = None):
 		frappe.get_doc("GP Project", str(space)).leave()
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def track_visits(spaces: list[str | int] = None):
 	"""Record that the current user visited each Space in `spaces`."""
 	if not spaces:
@@ -401,7 +401,7 @@ def track_visit(space: str | int):
 	frappe.get_doc("GP Project", str(space)).track_visit()
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def mark_all_as_read(spaces: list[str | int] = None):
 	"""Mark all unread discussions as read for multiple spaces at once."""
 	if not spaces:

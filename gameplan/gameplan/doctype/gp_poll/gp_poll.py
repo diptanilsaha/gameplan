@@ -180,7 +180,7 @@ class GPPoll(HasReactions, Document, GPPollAttributes):
 		# track_visit reloads the stored discussion, so save the counters first.
 		discussion.track_visit()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def submit_vote(self, option: str):
 		"""Vote for the option titled `option`. Replaces the earlier vote on single-answer polls."""
@@ -210,7 +210,7 @@ class GPPoll(HasReactions, Document, GPPollAttributes):
 		self.update_tallies()
 		self.save_after_voting()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def retract_vote(self, option: str | None = None):
 		"""Remove the current user's vote for `option`, or all their votes if omitted."""
@@ -226,7 +226,7 @@ class GPPoll(HasReactions, Document, GPPollAttributes):
 		self.update_tallies()
 		self.save_after_voting()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def stop_poll(self):
 		"""Close this poll to new votes. Only the owner or an admin can stop it."""
@@ -234,7 +234,7 @@ class GPPoll(HasReactions, Document, GPPollAttributes):
 		self.stopped_at = frappe.utils.now()
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def schedule_end(self, ends_at: str | datetime):
 		"""Close this poll to new votes at `ends_at` (site time). Only the owner or an admin can."""
@@ -244,7 +244,7 @@ class GPPoll(HasReactions, Document, GPPollAttributes):
 		self.stopped_at = get_datetime(ends_at)
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def unschedule_end(self):
 		"""Remove this poll's end time, so it runs until someone stops it. Only the owner or an admin can."""

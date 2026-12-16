@@ -7,7 +7,7 @@ import frappe
 from gameplan.roles import check_app_access
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def search_sqlite(query: str):
 	"""Search using SQLite FTS for command palette"""
 	from gameplan.search_sqlite import GameplanSearch, GameplanSearchIndexMissingError

@@ -98,7 +98,7 @@ class GPUserProfile(HasAttachments, Document):
 		full_name = frappe.db.get_value("User", self.user, "full_name")
 		return append_number_if_name_exists(self.doctype, cleanup_page_name(full_name))
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def set_image(self, image: str | None):
 		"""Set this profile's image to an uploaded file URL owned by the user."""
@@ -176,7 +176,7 @@ class GPUserProfile(HasAttachments, Document):
 			if row.image in foreign:
 				row.image = None
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def set_cover_image_position(self, position: float):
 		"""Reposition the cover from the profile page.
@@ -251,7 +251,7 @@ def on_user_update(doc, method=None):
 		notify_users_changed()
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_list(
 	fields: list | str | None = None,
 	filters: dict | list | str | None = None,
@@ -348,7 +348,7 @@ def get_list(
 	return data
 
 
-@frappe.whitelist(methods=["GET", "POST"])
+@frappe.whitelist(methods=["GET", "POST"], allow_website_user=True)
 def get_my_bento_cards():
 	"""Return the current user's profile card layout."""
 	profile = get_session_user_profile()
@@ -356,7 +356,7 @@ def get_my_bento_cards():
 	return get_profile_bento_response(profile)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def save_my_bento_cards(cards: list | str):
 	"""Save the current user's profile card layout and return it."""
 	profile = get_session_user_profile()
@@ -370,7 +370,7 @@ def save_my_bento_cards(cards: list | str):
 	return get_profile_bento_response(profile)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def reset_my_bento_cards():
 	"""Drop the saved layout so the profile follows the computed default again.
 
@@ -386,7 +386,7 @@ def reset_my_bento_cards():
 	return get_profile_bento_response(profile)
 
 
-@frappe.whitelist(methods=["GET", "POST"])
+@frappe.whitelist(methods=["GET", "POST"], allow_website_user=True)
 def get_bento_cards(profile: str):
 	"""Return the profile card layout of user profile `profile`."""
 	profile_doc = frappe.get_doc("GP User Profile", profile)
@@ -751,7 +751,7 @@ def normalize_quick_reaction_emojis(value):
 	return frappe.as_json(normalized_slots, indent=None, separators=(",", ":"), ensure_ascii=False)
 
 
-@frappe.whitelist()
+@frappe.whitelist(allow_website_user=True)
 def get_last_post():
 	"""Return when the current user last posted a discussion or comment, or None."""
 	discussions = frappe.db.get_list(

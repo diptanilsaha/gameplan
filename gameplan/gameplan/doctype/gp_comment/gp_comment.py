@@ -146,13 +146,13 @@ class GPComment(HasAttachments, HasMentions, HasReactions, HasTags, Document):
 			_("A comment can only have one poll"),
 		)
 
-	@frappe.whitelist()
+	@frappe.whitelist(allow_website_user=True)
 	@with_stored_document
 	def get_revisions(self, fieldname: str = "content"):
 		"""Return the edit history of `fieldname` (default: content) on this comment."""
 		return get_document_revisions(self.doctype, self.name, fieldname)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def add_bookmark(self):
 		"""Bookmark this comment for the current user. Only works on discussion comments."""
@@ -164,7 +164,7 @@ class GPComment(HasAttachments, HasMentions, HasReactions, HasTags, Document):
 			"GP Bookmark", discussion=self.reference_name, comment=self.name, user=frappe.session.user
 		).insert()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_bookmark(self):
 		"""Remove the current user's bookmark on this comment."""

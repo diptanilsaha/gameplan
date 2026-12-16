@@ -153,7 +153,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 		self.content = sanitize_content(self.content)
 
 	# Whitelisted Methods
-	@frappe.whitelist(methods=["GET"])
+	@frappe.whitelist(methods=["GET"], allow_website_user=True)
 	@with_stored_document
 	def thread_reactions(self):
 		"""Reactions on everything in this thread, for the thread page."""
@@ -165,7 +165,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 		polls = frappe.get_all("GP Poll", filters={"discussion": self.name}, pluck="name")
 		return get_reactions_on({"GP Discussion": [self.name], "GP Comment": comments, "GP Poll": polls})
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def track_visit(self):
 		"""Mark this discussion and its notifications as read for the current user."""
@@ -191,7 +191,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 		# also mark notifications as read
 		GPNotification.clear_notifications(discussion=self.name)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def mark_as_unread(self):
 		"""Mark this discussion as unread for the current user."""
@@ -200,19 +200,19 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 
 		GPUnreadRecord.mark_discussion_as_unread_for_user(self.name, frappe.session.user)
 
-	@frappe.whitelist()
+	@frappe.whitelist(allow_website_user=True)
 	@with_stored_document
 	def get_revisions(self, fieldname: str = "content"):
 		"""Return the edit history of `fieldname` (default: content) on this discussion."""
 		return get_document_revisions(self.doctype, self.name, fieldname)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def move_to_project(self, project: str | int):
 		"""Move this discussion to another Space (`project`) and update both Spaces' counts."""
 		return move_discussion(self, project)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def close_discussion(self):
 		"""Close this discussion to new replies. No-op if it is already closed."""
@@ -223,7 +223,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 		self.log_activity("Discussion Closed")
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def reopen_discussion(self):
 		"""Reopen this closed discussion. No-op if it is not closed."""
@@ -234,7 +234,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 		self.log_activity("Discussion Reopened")
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def pin_discussion(self, pin_scope: Literal["Category", "Space"] = "Category"):
 		"""Pin this discussion. `pin_scope` is "Category" (whole Community) or "Space"."""
@@ -246,7 +246,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 		self.log_activity("Discussion Pinned")
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def unpin_discussion(self):
 		"""Unpin this discussion. No-op if it is not pinned."""
@@ -258,7 +258,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 		self.log_activity("Discussion Unpinned")
 		self.save()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def highlight_comment(self, comment: str):
 		self.check_can_highlight_comment()
@@ -286,7 +286,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 			"Comment Highlighted", data={"comment": cstr(comment), "comment_owner": reply.owner}
 		)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def unhighlight_comment(self, comment: str):
 		self.check_can_highlight_comment()
@@ -299,7 +299,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 			"Comment Unhighlighted", data={"comment": cstr(comment), "comment_owner": reply.owner}
 		)
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def add_bookmark(self):
 		"""Bookmark this discussion for the current user."""
@@ -307,7 +307,7 @@ class GPDiscussion(HasActivity, HasAttachments, HasMentions, HasReactions, HasTa
 			return
 		frappe.new_doc("GP Bookmark", discussion=self.name, user=frappe.session.user).insert()
 
-	@frappe.whitelist(methods=["POST"])
+	@frappe.whitelist(methods=["POST"], allow_website_user=True)
 	@with_stored_document
 	def remove_bookmark(self):
 		"""Remove the current user's bookmark on this discussion."""
@@ -496,7 +496,7 @@ def move_discussion(discussion, project):
 	return discussion
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def move_discussions(discussions: list[dict]):
 	"""Move many discussions; each item is {"name", "project"}. Returns moved and failed lists."""
 	if not discussions:

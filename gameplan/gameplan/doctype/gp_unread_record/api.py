@@ -11,7 +11,7 @@ re-exported from gp_unread_record.py so they resolve under `GP Unread Record/<me
 import frappe
 
 
-@frappe.whitelist(methods=["GET", "POST"])
+@frappe.whitelist(methods=["GET", "POST"], allow_website_user=True)
 def get_unread_count(projects: list[str] = None):
 	"""Return unread discussion counts for Spaces in `projects` (all if omitted)."""
 	from gameplan.gameplan.doctype.gp_unread_record.gp_unread_record import GPUnreadRecord
@@ -19,7 +19,7 @@ def get_unread_count(projects: list[str] = None):
 	return GPUnreadRecord.get_unread_count_for_projects(frappe.session.user, projects)
 
 
-@frappe.whitelist(methods=["GET", "POST"])
+@frappe.whitelist(methods=["GET", "POST"], allow_website_user=True)
 def get_participating_unread_count(team: str | None = None):
 	"""Return unread counts for discussions the user takes part in, optionally in Community `team`."""
 	from gameplan.gameplan.doctype.gp_unread_record.gp_unread_record import GPUnreadRecord
@@ -27,7 +27,7 @@ def get_participating_unread_count(team: str | None = None):
 	return GPUnreadRecord.get_participating_unread_count(frappe.session.user, team)
 
 
-@frappe.whitelist(methods=["POST"])
+@frappe.whitelist(methods=["POST"], allow_website_user=True)
 def mark_all_as_read_for_team(team: str | None = None, before: str | None = None):
 	"""Mark discussions in a team as read.
 
